@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>État des Lieux Initial - Pull & Bear</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .header {
+            padding: 50px 40px;
+            text-align: center;
+            background: white;
+            border-bottom: 2px solid #0066ff;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            font-size: 13px;
+            color: #999;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #f0f4f8 0%, #f9f9f9 100%);
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            font-size: 12px;
+            color: #555;
+        }
+        
+        section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-left: 3px solid #0066ff;
+            padding-left: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            background: white;
+            color: #1a1a1a;
+            transition: all 0.2s;
+        }
+        
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #0066ff;
+            box-shadow: 0 0 0 2px rgba(0, 102, 255, 0.1);
+        }
+        
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* TABLE DYNAMIQUE */
+        .table-section {
+            margin-bottom: 25px;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            background: white;
+        }
+        
+        table th {
+            background: #000;
+            color: white;
+            padding: 11px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        
+        table th:nth-child(n+2) {
+            text-align: center;
+        }
+        
+        table td {
+            padding: 10px 11px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #666;
+        }
+        
+        table tbody tr:hover {
+            background: #f9f9f9;
+        }
+        
+        table input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin: 0;
+        }
+        
+        table input:focus {
+            border-color: #0066ff;
+            box-shadow: none;
+        }
+        
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+        
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+        
+        .table-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .btn-add {
+            background: #0066ff;
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-add:hover {
+            background: #0052cc;
+        }
+        
+        .table-total {
+            font-weight: 600;
+            color: #0066ff;
+            font-size: 12px;
+        }
+        
+        /* CHECKLIST */
+        .checklist-section {
+            background: #f9f9f9;
+            border: 2px dashed #d0d0d0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-top: 40px;
+        }
+        
+        .checklist-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checklist-accent {
+            width: 3px;
+            height: 18px;
+            background: #ffa500;
+            border-radius: 2px;
+        }
+        
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+        
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #0066ff;
+        }
+        
+        /* BUTTONS */
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 45px;
+            justify-content: center;
+        }
+        
+        .btn-pdf {
+            padding: 12px 40px;
+            background: #000;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-pdf:hover {
+            background: #333;
+        }
+        
+        .btn-reset {
+            padding: 12px 40px;
+            background: #f0f0f0;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>État des Lieux Initial</h1>
+            <p>Mission</p>
+        </div>
+        
+        <div class="content">
+            <div class="info-box">
+                ℹ️ Les champs vides ne seront pas inclus dans le PDF. Remplissez les tableaux en ajoutant des lignes selon vos besoins.
+            </div>
+            
+            <form id="rapportForm">
+                <!-- INFOS MAGASIN -->
+                <section>
+                    <div class="section-title">🏪 Informations Magasin</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Numéro Magasin</label>
+                            <input type="text" name="magasinNum" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Localisation</label>
+                            <input type="text" name="localisation" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date d'arrivée</label>
+                            <input type="date" name="dateArrivee" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Votre nom</label>
+                            <input type="text" name="nomDirecteur">
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- EFFECTIF -->
+                <section>
+                    <div class="section-title">👥 Effectif Actuel</div>
+                    <div class="table-section">
+                        <div class="table-wrapper">
+                            <table id="effectifTable">
+                                <thead>
+                                    <tr>
+                                        <th>Type contrat</th>
+                                        <th>Heures/sem</th>
+                                        <th>Personnes</th>
+                                        <th>Total/mois</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="effectifBody">
+                                    <tr class="effectif-row">
+                                        <td><input type="text" class="effectif-type" placeholder="CDI"></td>
+                                        <td><input type="number" class="effectif-heures" placeholder="35" style="text-align: center;"></td>
+                                        <td><input type="number" class="effectif-nombre" placeholder="0" style="text-align: center;"></td>
+                                        <td style="text-align: center; background: #f9f9f9;"><span class="effectif-total">0</span>h</td>
+                                        <td style="text-align: center;"><button type="button" class="btn-delete btn-delete-row">Suppr</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-actions">
+                            <button type="button" id="addEffectifRow" class="btn-add">+ Ajouter un contrat</button>
+                            <div class="table-total">TOTAL: <span id="totalEffectif">0</span>h/mois</div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- EMBAUCHE -->
+                <section>
+                    <div class="section-title">📋 Plan d'Embauche Estival</div>
+                    <div class="table-section">
+                        <div class="table-wrapper">
+                            <table id="embaucheTable">
+                                <thead>
+                                    <tr>
+                                        <th>Type contrat</th>
+                                        <th>Heures/sem</th>
+                                        <th>Nombre</th>
+                                        <th>Durée</th>
+                                        <th>Total</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="embaucheBody">
+                                    <tr class="embauche-row">
+                                        <td><input type="text" class="embauche-type" placeholder="CDD"></td>
+                                        <td><input type="number" class="embauche-heures" placeholder="30" style="text-align: center;"></td>
+                                        <td><input type="number" class="embauche-nombre" placeholder="2" style="text-align: center;"></td>
+                                        <td><input type="text" class="embauche-duree" placeholder="Juillet-Août (8 sem)"></td>
+                                        <td style="text-align: center; background: #f9f9f9;"><span class="embauche-total">0</span>h</td>
+                                        <td style="text-align: center;"><button type="button" class="btn-delete btn-delete-embauche">Suppr</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-actions">
+                            <button type="button" id="addEmbaucheRow" class="btn-add">+ Ajouter une embauche</button>
+                            <div class="table-total">TOTAL: <span id="totalEmbauche">0</span>h</div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- BUDGET HEURES -->
+                <section>
+                    <div class="section-title">💰 Budget d'Heures & RH</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Budget annuel total (heures)</label>
+                            <input type="number" name="budgetAnnuel" placeholder="10000">
+                        </div>
+                        <div class="form-group">
+                            <label>Heures consommées (depuis 1er février)</label>
+                            <input type="number" name="heuresConsommees" placeholder="2500">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Taux de consommation (%)</label>
+                            <input type="number" id="tauxConsommation" name="tauxConsommation" placeholder="Auto" readonly style="background: #f5f5f5;">
+                        </div>
+                        <div class="form-group">
+                            <label>Heures restantes</label>
+                            <input type="number" id="heuresRestantes" name="heuresRestantes" placeholder="Auto" readonly style="background: #f5f5f5;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Plan d'embauche & recommandations RH</label>
+                        <textarea name="planRH" placeholder="Détails sur les embauches, prolongations, etc."></textarea>
+                    </div>
+                </section>
+                
+                <!-- TAUX TRANSFO -->
+                <section>
+                    <div class="section-title">📊 Taux de Transformation</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Taux actuel (%)</label>
+                            <input type="number" name="tauxTransfoActuel" placeholder="4.2" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Période observée</label>
+                            <input type="text" name="periodeTransfo" placeholder="Du 1er au 15 mai">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Objectif taux de transfo (%)</label>
+                            <input type="number" name="objectifTransfo" placeholder="5.5" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Actions pour atteindre objectif</label>
+                            <textarea name="planTransfo" placeholder="Formation, VM, staffing..."></textarea>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- DIAGNOSTIC STORE & RH -->
+                <section>
+                    <div class="section-title">🏢 Diagnostic Store & Sécurité</div>
+                    <div class="form-group">
+                        <label>État physique du magasin</label>
+                        <textarea name="etatPhysique" placeholder="Propreté, sol, murs, vitrines, agencement..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Points critiques à corriger rapidement</label>
+                        <textarea name="pointsCritiques" placeholder="Urgences sécurité, propreté, casse..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Sécurité (extincteurs, défi, sorties, registres)</label>
+                        <textarea name="securite" placeholder="État audit, dates vérifications..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- RH -->
+                <section>
+                    <div class="section-title">👥 Ressources Humaines</div>
+                    <div class="form-group">
+                        <label>Structure de l'équipe</label>
+                        <textarea name="structureEquipe" placeholder="Adjoint, assistants, vendeurs, VM..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Alertes RH (avertissements, absences, formations)</label>
+                        <textarea name="alertesRH" placeholder="Points à traiter en priorité..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>GDT & Dimanches - État actuel</label>
+                        <textarea name="gdtDimanches" placeholder="Heures à rattraper avant 31/05, structure dimanches..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- COMMERCIAL -->
+                <section>
+                    <div class="section-title">📈 Commercial & CA</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>CA objectif annuel (€)</label>
+                            <input type="number" name="caAnnuel" placeholder="450000">
+                        </div>
+                        <div class="form-group">
+                            <label>CA réalisé (derniers mois)</label>
+                            <input type="text" name="performanceActuelle" placeholder="Ex: 450k / 3 mois">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Points commerciaux à surveiller</label>
+                        <textarea name="pointsCommerciaux" placeholder="Rotation, secteurs faibles, caisse..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- CENTRE COMMERCIAL -->
+                <section>
+                    <div class="section-title">🏬 Centre Commercial</div>
+                    <div class="form-group">
+                        <label>Réunions & tendances du centre</label>
+                        <textarea name="centreCommercial" placeholder="Contacts, footfall, concurrence, opportunités..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- PLAN D'ACTION -->
+                <section>
+                    <div class="section-title">🎯 Plan d'Action</div>
+                    <div class="form-group">
+                        <label>Actions court terme (0-4 semaines)</label>
+                        <textarea name="actionsCourt" placeholder="Avec responsable et deadline..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Actions moyen terme (1-3 mois)</label>
+                        <textarea name="actionsMoyen" placeholder="Plan de structuration..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- OBSERVATIONS -->
+                <section>
+                    <div class="section-title">📝 Observations Supplémentaires</div>
+                    <div class="form-group">
+                        <label>Notes libres</label>
+                        <textarea name="observations" placeholder="Tout ce que tu juges important..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- CHECKLIST -->
+                <div class="checklist-section">
+                    <div class="checklist-title">
+                        <div class="checklist-accent"></div>
+                        ✓ Checklist - À ne pas oublier
+                    </div>
+                    <p style="font-size: 11px; color: #999; margin-bottom: 12px;">Cette section s'affiche seulement ici, elle n'apparaît pas dans le PDF</p>
+                    
+                    <p style="font-size: 11px; font-weight: 700; color: #0066ff; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">🔐 Sécurité & Accès — Jour 1</p>
+                    <div class="checklist-grid" style="margin-bottom: 16px;">
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check_alarme">
+                            <label for="check_alarme">Code intrusion alarme récupéré</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check_hsnet">
+                            <label for="check_hsnet">HSNET fait avec Christine Araque</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check_blocage">
+                            <label for="check_blocage">Codes de blocage magasin vérifiés (qui les a ?)</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check_moncode">
+                            <label for="check_moncode">Mon propre code de blocage créé</label>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 11px; font-weight: 700; color: #0066ff; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">🏪 Store & Sécurité</p>
+                    <div class="checklist-grid" style="margin-bottom: 16px;">
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check1">
+                            <label for="check1">Extincteurs vérifiés</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check2">
+                            <label for="check2">Défibrillateur présent & chargé</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check3">
+                            <label for="check3">Sorties de secours dégagées</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check4">
+                            <label for="check4">Registres sécurité à jour</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check5">
+                            <label for="check5">Caméras fonctionnelles</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check6">
+                            <label for="check6">Photos état des lieux prises</label>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 11px; font-weight: 700; color: #0066ff; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">👥 RH & Paie</p>
+                    <div class="checklist-grid" style="margin-bottom: 16px;">
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check7">
+                            <label for="check7">GDT vérifiée (31/05)</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check8">
+                            <label for="check8">Fichiers RH consultés</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check9">
+                            <label for="check9">Dimanches & compensation</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check10">
+                            <label for="check10">Évaluations en cours identifiées</label>
+                        </div>
+                    </div>
+                    
+                    <p style="font-size: 11px; font-weight: 700; color: #0066ff; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">📊 Commercial</p>
+                    <div class="checklist-grid">
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check11">
+                            <label for="check11">CA objectif noté</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check12">
+                            <label for="check12">Répartition H/F analysée</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check13">
+                            <label for="check13">Taux transfo identifié</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="check14">
+                            <label for="check14">État réserve inspecté</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- BUTTONS -->
+                <div class="buttons">
+                    <button type="button" class="btn-pdf" onclick="genererPDF()">📄 Générer État des Lieux PDF</button>
+                    <button type="reset" class="btn-reset">🔄 Réinitialiser</button>
+                </div>
+            </form>
+            
+            <div class="loading" id="loading">⏳ Génération du PDF en cours...</div>
+        </div>
+    </div>
+    
+    <script>
+        // DATE PAR DÉFAUT
+        document.querySelector('input[type="date"]').valueAsDate = new Date();
+        
+        // EFFECTIF DYNAMIQUE
+        function calculerLigneEffectif(row) {
+            const heures = parseFloat(row.querySelector('.effectif-heures').value) || 0;
+            const nombre = parseFloat(row.querySelector('.effectif-nombre').value) || 0;
+            const total = (heures * nombre * 4.33).toFixed(0);
+            row.querySelector('.effectif-total').textContent = total;
+            calculerTotalEffectif();
+        }
+        
+        function calculerTotalEffectif() {
+            const rows = document.querySelectorAll('#effectifBody .effectif-row');
+            let total = 0;
+            rows.forEach(row => {
+                const heures = parseFloat(row.querySelector('.effectif-heures').value) || 0;
+                const nombre = parseFloat(row.querySelector('.effectif-nombre').value) || 0;
+                total += (heures * nombre * 4.33);
+            });
+            document.getElementById('totalEffectif').textContent = total.toFixed(0);
+        }
+        
+        function ajouterRowEffectif() {
+            const tbody = document.getElementById('effectifBody');
+            const newRow = document.createElement('tr');
+            newRow.className = 'effectif-row';
+            newRow.innerHTML = `
+                <td><input type="text" class="effectif-type" placeholder="CDD"></td>
+                <td><input type="number" class="effectif-heures" placeholder="30" style="text-align: center;"></td>
+                <td><input type="number" class="effectif-nombre" placeholder="0" style="text-align: center;"></td>
+                <td style="text-align: center; background: #f9f9f9;"><span class="effectif-total">0</span>h</td>
+                <td style="text-align: center;"><button type="button" class="btn-delete btn-delete-row">Suppr</button></td>
+            `;
+            tbody.appendChild(newRow);
+            
+            newRow.querySelector('.effectif-heures').addEventListener('change', () => calculerLigneEffectif(newRow));
+            newRow.querySelector('.effectif-nombre').addEventListener('change', () => calculerLigneEffectif(newRow));
+            newRow.querySelector('.btn-delete-row').addEventListener('click', (e) => {
+                e.preventDefault();
+                newRow.remove();
+                calculerTotalEffectif();
+            });
+        }
+        
+        document.getElementById('addEffectifRow').addEventListener('click', (e) => {
+            e.preventDefault();
+            ajouterRowEffectif();
+        });
+        
+        document.querySelectorAll('#effectifBody .effectif-row').forEach(row => {
+            row.querySelector('.effectif-heures').addEventListener('change', () => calculerLigneEffectif(row));
+            row.querySelector('.effectif-nombre').addEventListener('change', () => calculerLigneEffectif(row));
+            row.querySelector('.btn-delete-row').addEventListener('click', (e) => {
+                e.preventDefault();
+                row.remove();
+                calculerTotalEffectif();
+            });
+        });
+        
+        // EMBAUCHE DYNAMIQUE
+        function calculerLigneEmbauche(row) {
+            const heures = parseFloat(row.querySelector('.embauche-heures').value) || 0;
+            const nombre = parseFloat(row.querySelector('.embauche-nombre').value) || 0;
+            const duree = row.querySelector('.embauche-duree').value || '';
+            
+            let totalHeures = 0;
+            if (duree) {
+                const semaines = parseInt(duree.match(/\d+/)?.[0]) || 0;
+                totalHeures = heures * nombre * semaines;
+            }
+            
+            row.querySelector('.embauche-total').textContent = totalHeures;
+            calculerTotalEmbauche();
+        }
+        
+        function calculerTotalEmbauche() {
+            const rows = document.querySelectorAll('#embaucheBody .embauche-row');
+            let total = 0;
+            rows.forEach(row => {
+                const total_text = row.querySelector('.embauche-total').textContent;
+                total += parseInt(total_text) || 0;
+            });
+            document.getElementById('totalEmbauche').textContent = total;
+        }
+        
+        function ajouterRowEmbauche() {
+            const tbody = document.getElementById('embaucheBody');
+            const newRow = document.createElement('tr');
+            newRow.className = 'embauche-row';
+            newRow.innerHTML = `
+                <td><input type="text" class="embauche-type" placeholder="CDD"></td>
+                <td><input type="number" class="embauche-heures" placeholder="30" style="text-align: center;"></td>
+                <td><input type="number" class="embauche-nombre" placeholder="2" style="text-align: center;"></td>
+                <td><input type="text" class="embauche-duree" placeholder="Juillet-Août (8 sem)"></td>
+                <td style="text-align: center; background: #f9f9f9;"><span class="embauche-total">0</span>h</td>
+                <td style="text-align: center;"><button type="button" class="btn-delete btn-delete-embauche">Suppr</button></td>
+            `;
+            tbody.appendChild(newRow);
+            
+            newRow.querySelector('.embauche-heures').addEventListener('change', () => calculerLigneEmbauche(newRow));
+            newRow.querySelector('.embauche-nombre').addEventListener('change', () => calculerLigneEmbauche(newRow));
+            newRow.querySelector('.embauche-duree').addEventListener('change', () => calculerLigneEmbauche(newRow));
+            newRow.querySelector('.btn-delete-embauche').addEventListener('click', (e) => {
+                e.preventDefault();
+                newRow.remove();
+                calculerTotalEmbauche();
+            });
+        }
+        
+        document.getElementById('addEmbaucheRow').addEventListener('click', (e) => {
+            e.preventDefault();
+            ajouterRowEmbauche();
+        });
+        
+        document.querySelectorAll('#embaucheBody .embauche-row').forEach(row => {
+            row.querySelector('.embauche-heures').addEventListener('change', () => calculerLigneEmbauche(row));
+            row.querySelector('.embauche-nombre').addEventListener('change', () => calculerLigneEmbauche(row));
+            row.querySelector('.embauche-duree').addEventListener('change', () => calculerLigneEmbauche(row));
+            row.querySelector('.btn-delete-embauche').addEventListener('click', (e) => {
+                e.preventDefault();
+                row.remove();
+                calculerTotalEmbauche();
+            });
+        });
+        
+        // CALCULS AUTO BUDGET
+        const budgetInput = document.querySelector('input[name="budgetAnnuel"]');
+        const heuresInput = document.querySelector('input[name="heuresConsommees"]');
+        
+        function calculerBudget() {
+            const budget = parseFloat(budgetInput.value) || 0;
+            const heures = parseFloat(heuresInput.value) || 0;
+            
+            if (budget > 0) {
+                const taux = ((heures / budget) * 100).toFixed(1);
+                document.getElementById('tauxConsommation').value = taux + '%';
+                const restantes = budget - heures;
+                document.getElementById('heuresRestantes').value = restantes.toFixed(0);
+            }
+        }
+        
+        budgetInput.addEventListener('change', calculerBudget);
+        heuresInput.addEventListener('change', calculerBudget);
+        
+        // PDF GENERATION
+        function getFormData() {
+            const formData = {};
+            const form = document.getElementById('rapportForm');
+            const elements = form.elements;
+            
+            for (let i = 0; i < elements.length; i++) {
+                const element = elements[i];
+                if (element.name && element.value && element.type !== 'checkbox') {
+                    formData[element.name] = element.value;
+                }
+            }
+            
+            // Effectif
+            const effectifRows = document.querySelectorAll('#effectifBody .effectif-row');
+            let effectifData = [];
+            effectifRows.forEach(row => {
+                const type = row.querySelector('.effectif-type').value;
+                const heures = row.querySelector('.effectif-heures').value;
+                const nombre = row.querySelector('.effectif-nombre').value;
+                const total = row.querySelector('.effectif-total').textContent;
+                if (type || heures || nombre) {
+                    effectifData.push({type, heures, nombre, total});
+                }
+            });
+            if (effectifData.length > 0) formData.effectifActuel = JSON.stringify(effectifData);
+            
+            // Embauche
+            const embaucheRows = document.querySelectorAll('#embaucheBody .embauche-row');
+            let embaucheData = [];
+            embaucheRows.forEach(row => {
+                const type = row.querySelector('.embauche-type').value;
+                const heures = row.querySelector('.embauche-heures').value;
+                const nombre = row.querySelector('.embauche-nombre').value;
+                const duree = row.querySelector('.embauche-duree').value;
+                const total = row.querySelector('.embauche-total').textContent;
+                if (type || heures || nombre || duree) {
+                    embaucheData.push({type, heures, nombre, duree, total});
+                }
+            });
+            if (embaucheData.length > 0) formData.planEmbauche = JSON.stringify(embaucheData);
+            
+            return formData;
+        }
+        
+        function genererPDF() {
+            const data = getFormData();
+            
+            if (!data.magasinNum || !data.localisation || !data.dateArrivee) {
+                alert('Veuillez remplir: Numéro magasin, Localisation, Date d\'arrivée');
+                return;
+            }
+            
+            document.getElementById('loading').classList.add('show');
+            const rapportHTML = creerRapportHTML(data);
+            const element = document.createElement('div');
+            element.innerHTML = rapportHTML;
+            
+            const opt = {
+                margin: 10,
+                filename: `État_Lieux_${data.magasinNum}_${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            html2pdf().set(opt).from(element).save().then(() => {
+                document.getElementById('loading').classList.remove('show');
+            });
+        }
+        
+        function creerRapportHTML(data) {
+            let html = `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; line-height: 1.6;">
+                <div style="text-align: center; padding-bottom: 25px; border-bottom: 2px solid #0066ff; margin-bottom: 30px;">
+                    <h1 style="margin: 0; color: #1a1a1a; font-size: 24px; font-weight: 600;">État des Lieux Initial</h1>
+                    <p style="margin: 5px 0; color: #999; font-size: 12px;">Mission</p>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, #f0f4f8 0%, #f9f9f9 100%); padding: 16px; border-radius: 6px; margin-bottom: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px;">
+                    <div><strong style="color: #0066ff;">Magasin</strong><br>${data.magasinNum || '-'}</div>
+                    <div><strong style="color: #0066ff;">Localisation</strong><br>${data.localisation || '-'}</div>
+                    <div><strong style="color: #0066ff;">Date d'arrivée</strong><br>${data.dateArrivee || '-'}</div>
+                    <div><strong style="color: #0066ff;">Directeur</strong><br>${data.nomDirecteur || '-'}</div>
+                </div>`;
+            
+            const ajouterSection = (titre, contenu) => {
+                if (contenu && contenu.trim()) {
+                    html += `<div style="margin-bottom: 20px;">
+                        <h2 style="font-size: 13px; font-weight: 700; color: #000; margin-bottom: 10px; padding-bottom: 6px; border-left: 3px solid #0066ff; padding-left: 8px; text-transform: uppercase; letter-spacing: 0.5px;">${titre}</h2>
+                        <div style="background: #f9f9f9; padding: 12px; border-radius: 6px; font-size: 12px; color: #555; line-height: 1.6; white-space: pre-wrap;">${contenu}</div>
+                    </div>`;
+                }
+            };
+            
+            // Effectif
+            if (data.effectifActuel) {
+                try {
+                    const effectifData = JSON.parse(data.effectifActuel);
+                    let effectifHTML = `<div style="margin-bottom: 20px;">
+                        <h2 style="font-size: 13px; font-weight: 700; color: #000; margin-bottom: 10px; padding-bottom: 6px; border-left: 3px solid #0066ff; padding-left: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Effectif Actuel</h2>
+                        <div style="background: #f9f9f9; padding: 12px; border-radius: 6px; font-size: 12px;">`;
+                    let totalEff = 0;
+                    effectifData.forEach(row => {
+                        const total = parseInt(row.total) || 0;
+                        totalEff += total;
+                        effectifHTML += `<div style="padding: 6px 0; border-bottom: 1px solid #e5e5e5; display: flex; justify-content: space-between;"><span>${row.type} • ${row.nombre} personnes</span><strong>${row.heures}h/sem • ${row.total}h/mois</strong></div>`;
+                    });
+                    effectifHTML += `<div style="padding: 8px 0; border-top: 2px solid #0066ff; font-weight: 700; color: #0066ff;">TOTAL: ${totalEff}h/mois</div></div></div>`;
+                    html += effectifHTML;
+                } catch (e) {}
+            }
+            
+            // Embauche
+            if (data.planEmbauche) {
+                try {
+                    const embaucheData = JSON.parse(data.planEmbauche);
+                    let embaucheHTML = `<div style="margin-bottom: 20px;">
+                        <h2 style="font-size: 13px; font-weight: 700; color: #000; margin-bottom: 10px; padding-bottom: 6px; border-left: 3px solid #0066ff; padding-left: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Plan d'Embauche Estival</h2>
+                        <div style="background: #f9f9f9; padding: 12px; border-radius: 6px; font-size: 12px;">`;
+                    let totalEmb = 0;
+                    embaucheData.forEach(row => {
+                        const total = parseInt(row.total) || 0;
+                        totalEmb += total;
+                        embaucheHTML += `<div style="padding: 6px 0; border-bottom: 1px solid #e5e5e5; display: flex; justify-content: space-between;"><span>${row.type} • ${row.nombre} pers • ${row.duree}</span><strong>${row.heures}h/sem • ${row.total}h</strong></div>`;
+                    });
+                    embaucheHTML += `<div style="padding: 8px 0; border-top: 2px solid #0066ff; font-weight: 700; color: #0066ff;">TOTAL: ${totalEmb}h</div></div></div>`;
+                    html += embaucheHTML;
+                } catch (e) {}
+            }
+            
+            // Budget
+            if (data.budgetAnnuel || data.heuresConsommees) {
+                let budgetHTML = '<div style="margin-bottom: 20px;"><h2 style="font-size: 13px; font-weight: 700; color: #000; margin-bottom: 10px; padding-bottom: 6px; border-left: 3px solid #0066ff; padding-left: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Budget d\'Heures</h2><div style="background: #f9f9f9; padding: 12px; border-radius: 6px; font-size: 12px;">';
+                if (data.budgetAnnuel) budgetHTML += `<div style="padding: 4px 0;">Budget annuel: <strong>${data.budgetAnnuel}h</strong></div>`;
+                if (data.heuresConsommees) budgetHTML += `<div style="padding: 4px 0;">Heures consommées: <strong>${data.heuresConsommees}h</strong></div>`;
+                if (data.tauxConsommation) budgetHTML += `<div style="padding: 4px 0;">Taux: <strong>${data.tauxConsommation}</strong></div>`;
+                if (data.heuresRestantes) budgetHTML += `<div style="padding: 4px 0; border-top: 1px solid #e5e5e5; margin-top: 6px; padding-top: 6px;">Restantes: <strong style="color: #0066ff;">${data.heuresRestantes}h</strong></div>`;
+                budgetHTML += '</div></div>';
+                html += budgetHTML;
+            }
+            
+            // Taux transfo
+            if (data.tauxTransfoActuel || data.objectifTransfo) {
+                let transfoHTML = '<div style="margin-bottom: 20px;"><h2 style="font-size: 13px; font-weight: 700; color: #000; margin-bottom: 10px; padding-bottom: 6px; border-left: 3px solid #0066ff; padding-left: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Taux de Transformation</h2><div style="display: flex; gap: 12px;">';
+                if (data.tauxTransfoActuel) transfoHTML += `<div style="flex: 1; background: white; border: 1px solid #e5e5e5; padding: 10px; border-radius: 6px; text-align: center; font-size: 12px;"><div style="font-size: 16px; font-weight: 700; color: #0066ff;">${data.tauxTransfoActuel}%</div><div style="font-size: 10px; color: #999; margin-top: 3px;">Taux Actuel</div></div>`;
+                if (data.objectifTransfo) transfoHTML += `<div style="flex: 1; background: white; border: 1px solid #e5e5e5; padding: 10px; border-radius: 6px; text-align: center; font-size: 12px;"><div style="font-size: 16px; font-weight: 700; color: #0066ff;">${data.objectifTransfo}%</div><div style="font-size: 10px; color: #999; margin-top: 3px;">Objectif</div></div>`;
+                transfoHTML += '</div></div>';
+                html += transfoHTML;
+            }
+            
+            // Sections texte
+            ajouterSection('Diagnostic Store & Sécurité', (data.etatPhysique || '') + (data.pointsCritiques ? '\n\n' + data.pointsCritiques : '') + (data.securite ? '\n\n' + data.securite : ''));
+            ajouterSection('Ressources Humaines', (data.structureEquipe || '') + (data.alertesRH ? '\n\n' + data.alertesRH : '') + (data.gdtDimanches ? '\n\n' + data.gdtDimanches : ''));
+            ajouterSection('Commercial & CA', (data.caAnnuel ? '• CA objectif: ' + data.caAnnuel + '€\n' : '') + (data.performanceActuelle ? '• Performance: ' + data.performanceActuelle + '\n' : '') + (data.pointsCommerciaux ? '\n' + data.pointsCommerciaux : ''));
+            ajouterSection('Centre Commercial', data.centreCommercial);
+            ajouterSection('Plan d\'Action Court Terme', data.actionsCourt);
+            ajouterSection('Plan d\'Action Moyen Terme', data.actionsMoyen);
+            ajouterSection('Observations', data.observations);
+            
+            html += `<div style="margin-top: 40px; padding-top: 15px; border-top: 1px solid #e5e5e5; display: flex; justify-content: space-between; font-size: 11px; color: #999;">
+                <div><strong>Date:</strong> ${new Date().toLocaleDateString('fr-FR')}</div>
+                <div style="text-align: right;"><strong>Signature:</strong><div style="margin-top: 15px; border-top: 1px solid #000; width: 80px;"></div></div>
+            </div></div>`;
+            
+            return html;
+        }
+    </script>
+</body>
+</html>
