@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport d'Intégration - Pull & Bear</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .header {
+            padding: 50px 40px;
+            text-align: center;
+            border-bottom: 2px solid #0066ff;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            font-size: 12px;
+            color: #999;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        
+        .content { padding: 40px; }
+        
+        .info-box {
+            background: #f0f4f8;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            font-size: 12px;
+            color: #555;
+        }
+        
+        section { margin-bottom: 38px; }
+        
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 18px;
+            padding-left: 10px;
+            border-left: 3px solid #0066ff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .form-group { margin-bottom: 18px; }
+        
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        
+        input[type="text"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            background: white;
+            color: #1a1a1a;
+            transition: all 0.2s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #0066ff;
+            box-shadow: 0 0 0 2px rgba(0,102,255,0.1);
+        }
+        
+        textarea { min-height: 90px; resize: vertical; }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 45px;
+            justify-content: center;
+        }
+        
+        .btn-pdf {
+            padding: 12px 40px;
+            background: #000;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-pdf:hover { background: #333; }
+        
+        .btn-reset {
+            padding: 12px 40px;
+            background: #f0f0f0;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-reset:hover { background: #e0e0e0; }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .loading.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Rapport de Semaine d'Intégration</h1>
+            <p>Mission — Pull & Bear</p>
+        </div>
+        
+        <div class="content">
+            <div class="info-box">
+                ℹ️ Les champs vides ne seront pas inclus dans le PDF. Remplis seulement ce qui est pertinent.
+            </div>
+            
+            <form id="integrationForm">
+                <!-- INFOS -->
+                <section>
+                    <div class="section-title">Informations</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Votre nom</label>
+                            <input type="text" name="nom" placeholder="Pierre">
+                        </div>
+                        <div class="form-group">
+                            <label>Semaine du</label>
+                            <input type="date" name="dateDebut">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Au</label>
+                            <input type="date" name="dateFin">
+                        </div>
+                        <div class="form-group"></div>
+                    </div>
+                </section>
+                
+                <!-- DEROULÉ -->
+                <section>
+                    <div class="section-title">Déroulé de la Semaine</div>
+                    
+                    <div class="form-group">
+                        <label>Lundi — Magasin visité</label>
+                        <input type="text" name="lundiMagasin" placeholder="Pull & Bear — Nom du magasin / Ville">
+                    </div>
+                    <div class="form-group">
+                        <label>Lundi — Référent</label>
+                        <input type="text" name="lundiReferent" placeholder="Nom du directeur">
+                    </div>
+                    <div class="form-group">
+                        <label>Lundi — Observations</label>
+                        <textarea name="lundi" placeholder="Ce que tu as fait/observé ce jour..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Mardi — Magasin visité</label>
+                        <input type="text" name="mardiMagasin" placeholder="Pull & Bear — Nom du magasin / Ville">
+                    </div>
+                    <div class="form-group">
+                        <label>Mardi — Référent</label>
+                        <input type="text" name="mardiReferent" placeholder="Nom du directeur">
+                    </div>
+                    <div class="form-group">
+                        <label>Mardi — Observations</label>
+                        <textarea name="mardi" placeholder="Ce que tu as fait/observé ce jour..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Mercredi — Magasin visité</label>
+                        <input type="text" name="mercrediMagasin" placeholder="Pull & Bear — Nom du magasin / Ville">
+                    </div>
+                    <div class="form-group">
+                        <label>Mercredi — Référent</label>
+                        <input type="text" name="mercrediReferent" placeholder="Nom du directeur">
+                    </div>
+                    <div class="form-group">
+                        <label>Mercredi — Observations</label>
+                        <textarea name="mercredi" placeholder="Ce que tu as fait/observé ce jour..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Jeudi — Magasin visité</label>
+                        <input type="text" name="jeudiMagasin" placeholder="Pull & Bear — Nom du magasin / Ville">
+                    </div>
+                    <div class="form-group">
+                        <label>Jeudi — Référent</label>
+                        <input type="text" name="jeudiReferent" placeholder="Nom du directeur">
+                    </div>
+                    <div class="form-group">
+                        <label>Jeudi — Observations</label>
+                        <textarea name="jeudi" placeholder="Ce que tu as fait/observé ce jour..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Vendredi — Magasin visité</label>
+                        <input type="text" name="vendrediMagasin" placeholder="Pull & Bear — Nom du magasin / Ville">
+                    </div>
+                    <div class="form-group">
+                        <label>Vendredi — Référent</label>
+                        <input type="text" name="vendrediReferent" placeholder="Nom du directeur">
+                    </div>
+                    <div class="form-group">
+                        <label>Vendredi — Observations</label>
+                        <textarea name="vendredi" placeholder="Ce que tu as fait/observé ce jour..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- OBSERVATIONS -->
+                <section>
+                    <div class="section-title">Observations & Points Clés</div>
+                    <div class="form-group">
+                        <textarea name="observations" placeholder="• Organisation, process, méthodes&#10;• Management, équipe, ambiance&#10;• Commercial, KPIs&#10;• VM, stock, réserve..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- POINTS FORTS -->
+                <section>
+                    <div class="section-title">Points Forts Retenus</div>
+                    <div class="form-group">
+                        <textarea name="pointsForts" placeholder="• Ce qui fonctionnait bien&#10;• Pratiques à reproduire&#10;• Méthodes inspirantes..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- POINTS AMELIORATION -->
+                <section>
+                    <div class="section-title">Points d'Amélioration Identifiés</div>
+                    <div class="form-group">
+                        <textarea name="pointsAmelioration" placeholder="• Ce qui pourrait être amélioré&#10;• Différences vs ce que j'envisage&#10;• Questions soulevées..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- QUESTIONS -->
+                <section>
+                    <div class="section-title">Questions Posées & Réponses</div>
+                    <div class="form-group">
+                        <textarea name="questions" placeholder="• Question 1 → Réponse obtenue&#10;• Question 2 → Réponse obtenue..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- APPRENTISSAGES -->
+                <section>
+                    <div class="section-title">Apprentissages & À Retenir</div>
+                    <div class="form-group">
+                        <textarea name="apprentissages" placeholder="• Chose principale apprise&#10;• Ce que je vais appliquer dès lundi&#10;• Ce que je veux faire différemment..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- OBJECTIFS -->
+                <section>
+                    <div class="section-title">Objectifs pour ma Première Semaine</div>
+                    <div class="form-group">
+                        <textarea name="objectifs" placeholder="• Priorité 1 dès lundi&#10;• Priorité 2&#10;• Ce que je veux avoir fait avant vendredi..."></textarea>
+                    </div>
+                </section>
+                
+                <!-- OBSERVATIONS LIBRES -->
+                <section>
+                    <div class="section-title">Notes Libres</div>
+                    <div class="form-group">
+                        <textarea name="notesLibres" placeholder="Tout ce que tu veux ajouter..."></textarea>
+                    </div>
+                </section>
+                
+                <div class="buttons">
+                    <button type="button" class="btn-pdf" onclick="genererPDF()">📄 Générer Rapport PDF</button>
+                    <button type="reset" class="btn-reset">🔄 Réinitialiser</button>
+                </div>
+            </form>
+            
+            <div class="loading" id="loading">⏳ Génération du PDF en cours...</div>
+        </div>
+    </div>
+    
+    <script>
+        function getFormData() {
+            const formData = {};
+            const elements = document.getElementById('integrationForm').elements;
+            for (let i = 0; i < elements.length; i++) {
+                const el = elements[i];
+                if (el.name && el.value && el.value.trim()) {
+                    formData[el.name] = el.value.trim();
+                }
+            }
+            return formData;
+        }
+        
+        function genererPDF() {
+            const data = getFormData();
+            const rapportHTML = creerRapportHTML(data);
+            const newWindow = window.open('', '_blank');
+            newWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Rapport Intégration</title>
+                    <style>
+                        body {
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                            background: white;
+                            padding: 20px;
+                            max-width: 800px;
+                            margin: 0 auto;
+                            color: #1a1a1a;
+                        }
+                        .print-btn {
+                            position: fixed;
+                            bottom: 20px;
+                            right: 20px;
+                            background: #000;
+                            color: white;
+                            border: none;
+                            padding: 14px 28px;
+                            border-radius: 8px;
+                            font-size: 15px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                        }
+                        @media print {
+                            .print-btn { display: none; }
+                            body { padding: 0; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    ${rapportHTML}
+                    <button class="print-btn" onclick="window.print()">🖨️ Enregistrer en PDF</button>
+                </body>
+                </html>
+            `);
+            newWindow.document.close();
+        }
+        
+        function creerRapportHTML(data) {
+            const BLUE = '#0066ff';
+            const GREY = '#f9f9f9';
+            const GREY_TEXT = '#555';
+            const GREY_LABEL = '#999';
+            
+            const sectionStyle = `font-size: 13px; font-weight: 700; color: #000; margin-bottom: 10px; padding-bottom: 6px; border-left: 3px solid ${BLUE}; padding-left: 8px; text-transform: uppercase; letter-spacing: 0.5px;`;
+            const blockStyle = `background: ${GREY}; padding: 12px; border-radius: 6px; font-size: 12px; color: ${GREY_TEXT}; line-height: 1.7; white-space: pre-wrap; margin-bottom: 20px;`;
+            const rowStyle = `display: flex; justify-content: space-between; padding: 6px 10px; background: ${GREY}; border-bottom: 1px solid #e5e5e5; font-size: 12px;`;
+            
+            const ajouterSection = (titre, contenu) => {
+                if (!contenu || !contenu.trim()) return '';
+                return `
+                    <div style="margin-bottom: 22px;">
+                        <div style="${sectionStyle}">${titre}</div>
+                        <div style="${blockStyle}">${contenu}</div>
+                    </div>`;
+            };
+            
+            // Infos bloc
+            let infosHTML = `<div style="background: ${GREY}; padding: 14px; border-radius: 6px; margin-bottom: 25px; font-size: 12px; display: flex; gap: 40px;">`;
+            if (data.nom) infosHTML += `<div><strong style="color: ${BLUE};">Stagiaire</strong><br>${data.nom}</div>`;
+            if (data.dateDebut) infosHTML += `<div><strong style="color: ${BLUE};">Du</strong><br>${data.dateDebut}</div>`;
+            if (data.dateFin) infosHTML += `<div><strong style="color: ${BLUE};">Au</strong><br>${data.dateFin}</div>`;
+            infosHTML += `</div>`;
+            
+            // Déroulé jours
+            let deroulHTML = '';
+            const jours = [
+                { key: 'lundi', magasin: 'lundiMagasin', referent: 'lundiReferent', label: 'Lundi' },
+                { key: 'mardi', magasin: 'mardiMagasin', referent: 'mardiReferent', label: 'Mardi' },
+                { key: 'mercredi', magasin: 'mercrediMagasin', referent: 'mercrediReferent', label: 'Mercredi' },
+                { key: 'jeudi', magasin: 'jeudiMagasin', referent: 'jeudiReferent', label: 'Jeudi' },
+                { key: 'vendredi', magasin: 'vendrediMagasin', referent: 'vendrediReferent', label: 'Vendredi' },
+            ];
+            const joursRemplis = jours.filter(j => data[j.key] || data[j.magasin]);
+            if (joursRemplis.length > 0) {
+                deroulHTML = `<div style="margin-bottom: 22px;">
+                    <div style="${sectionStyle}">Déroulé de la Semaine</div>
+                    <div style="background: ${GREY}; border-radius: 6px; overflow: hidden;">`;
+                joursRemplis.forEach((j, i) => {
+                    const isLast = i === joursRemplis.length - 1;
+                    deroulHTML += `<div style="padding: 10px 12px; font-size: 12px; ${isLast ? '' : 'border-bottom: 1px solid #e5e5e5;'}">
+                        <div style="display: flex; gap: 16px; margin-bottom: ${data[j.key] ? '6px' : '0'};">
+                            <div style="font-weight: 700; color: ${BLUE}; min-width: 70px;">${j.label}</div>
+                            <div style="color: #1a1a1a;">
+                                ${data[j.magasin] ? `<span style="font-weight: 600;">${data[j.magasin]}</span>` : ''}
+                                ${data[j.referent] ? ` &nbsp;•&nbsp; Réf: ${data[j.referent]}` : ''}
+                            </div>
+                        </div>
+                        ${data[j.key] ? `<div style="color: ${GREY_TEXT}; padding-left: 86px;">${data[j.key]}</div>` : ''}
+                    </div>`;
+                });
+                deroulHTML += `</div></div>`;
+            }
+            
+            let html = `
+            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1a1a1a; line-height: 1.6;">
+                <div style="text-align: center; padding-bottom: 20px; border-bottom: 2px solid ${BLUE}; margin-bottom: 25px;">
+                    <h1 style="margin: 0; color: #1a1a1a; font-size: 20px; font-weight: 600;">Rapport de Semaine d'Intégration</h1>
+                    <p style="margin: 8px 0 0; color: ${GREY_LABEL}; font-size: 11px; letter-spacing: 1.5px;">MISSION — PULL & BEAR</p>
+                </div>
+                ${infosHTML}
+                ${deroulHTML}
+                ${ajouterSection("Observations & Points Clés", data.observations)}
+                ${ajouterSection("Points Forts Retenus", data.pointsForts)}
+                ${ajouterSection("Points d'Amélioration Identifiés", data.pointsAmelioration)}
+                ${ajouterSection("Questions Posées & Réponses", data.questions)}
+                ${ajouterSection("Apprentissages & À Retenir", data.apprentissages)}
+                ${ajouterSection("Objectifs pour ma Première Semaine", data.objectifs)}
+                ${ajouterSection("Notes Libres", data.notesLibres)}
+                <div style="margin-top: 40px; padding-top: 12px; border-top: 1px solid #e5e5e5; display: flex; justify-content: space-between; font-size: 11px; color: ${GREY_LABEL};">
+                    <div><strong>Date:</strong> ${new Date().toLocaleDateString('fr-FR')}</div>
+                    <div>Signature: ___________________________</div>
+                </div>
+            </div>`;
+            
+            return html;
+        }
+    </script>
+</body>
+</html>
